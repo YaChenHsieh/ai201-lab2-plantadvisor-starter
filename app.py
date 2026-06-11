@@ -27,6 +27,7 @@ EXAMPLE_QUESTIONS = [
 
 def chat(message: str, history: list) -> str:
     """Pass the user message and conversation history to the agent."""
+    print(f"\nCalling: {message}")
     return run_agent(message, history)
 
 
@@ -62,13 +63,11 @@ with gr.Blocks(title="Plant Advisor") as demo:
         with gr.Column(scale=3):
             chatbot = gr.ChatInterface(
                 fn=chat,
-                type="messages",
                 examples=EXAMPLE_QUESTIONS,
                 chatbot=gr.Chatbot(
                     height=520,
                     placeholder="<em>Ask me about your plants...</em>",
                     show_label=False,
-                    type="messages",
                 ),
                 textbox=gr.Textbox(
                     placeholder="e.g. How often should I water my monstera?",

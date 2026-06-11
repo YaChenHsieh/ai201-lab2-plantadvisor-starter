@@ -70,7 +70,20 @@ likely match for clean user input. Aliases are the broadest net, so they go last
 *Aliases are stored as a list of strings. How will you check if the normalized input matches any alias in the list? Write your approach in pseudocode or plain English.*
 
 ```
-[your answer here]
+[
+    Step 1. Normalize the input plant_name by stripping whitespace and converting it to lowercase.Step 2. Loop through each plant in the plant database.
+    Step 3. For each plant, convert every alias in plant["aliases"] to lowercase.
+    Step 4. If the normalized input matches any lowercase alias, return that plant.
+
+    # psudo code
+    normalized = plant_name.strip().lower()
+
+    for plant_key, plant in plants.items():
+        aliases = [alias.lower() for alias in plant["aliases"]]
+
+        if normalized in aliases:
+            return plant
+]
 ```
 
 ---
@@ -91,17 +104,17 @@ likely match for clean user input. Aliases are the broadest net, so they go last
 
 **Test: does `"devil's ivy"` return the pothos entry?**
 ```
-[yes / no — if no, describe what happened]
+[yes]
 ```
 
 **Test: does `"SNAKE PLANT"` return the snake plant entry?**
 ```
-[yes / no — if no, describe what happened]
+[yes]
 ```
 
 **One edge case you discovered while implementing:**
 ```
-[your answer here]
+[None]
 ```
 
 ---

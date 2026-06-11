@@ -128,4 +128,77 @@ def run_agent(user_message: str, history: list) -> str:
 
     Before writing code, complete specs/agent-loop-spec.md.
     """
-    return "🌱 Agent not yet implemented. Complete Milestone 2 to activate the Plant Advisor."
+    # 1. Build messages list
+    messages = [
+        {
+            "role": "system", 
+            "content": SYSTEM_PROMPT
+        }
+    ]
+    
+    # 2. Add conversation history
+    for user_msg, assistant_msg in history:
+        messages.append({
+            "role": "user", 
+            "content": user_msg
+            })
+        
+        if assistant_msg:
+            messages.append({
+                "role": "assistant",
+                "content": assistant_msg
+            })
+        
+    # 3. Add new user message
+    messages.append({
+        "role": "user", 
+        "content": user_message
+        })
+    
+    # 4. Call the LLM with messages and TOOL_DEFINITIONS (Agent loop)
+    for step in range(MAX_TOOL_ROUNDS):
+
+        response = _client.chat.completions.create(
+            model=LLM_MODEL,
+            messages=messages,
+            tools=TOOL_DEFINITIONS,
+            tool_choice="auto"
+        )
+
+        assistant_message = response.choices[0].message
+
+        # 4.1. If no tool calls, return final answer
+        if not assistant_message.tool_calls:
+            print(f"  [step {step + 1}] Agent finished: {assistant_message.content}", flush=True)
+            return assistant_message.content
+        
+        # 4.2. Append assistant message before tool results
+        messages.append(assistant_message)
+
+        # 4.3. Execute each tool call and append tool result
+        for tool_call in assistant_message.tool_calls:
+            # Extract tool name and arguments
+            tool_name = tool_call.function.name
+            tool_args = json.loads(
+                tool_call.function.arguments or "{}"
+            ) or {}
+
+            print(f"  [step {step + 1}] → calling {tool_name}({tool_args})", flush=True)
+
+            tool_result = dispatch_tool(
+                tool_name,
+                tool_args
+            )
+
+            messages.append({
+                "role": "tool",
+                "tool_call_id": tool_call.id,
+                "content": tool_result,
+            })
+
+    # 5. If max rounds reached
+    print(f"  [step {step + 1}] Max rounds reached.", flush=True)
+    return (
+        "🌱 Sorry, I wasn't able to complete the request "
+        "after multiple tool calls. Please try again."
+    )

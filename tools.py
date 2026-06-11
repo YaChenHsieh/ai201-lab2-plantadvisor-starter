@@ -52,10 +52,43 @@ def lookup_plant(plant_name: str) -> dict:
 
     Before writing code, complete the lookup_plant section of specs/tool-functions-spec.md.
     """
+
+    # Input normalization
+    normalized = plant_name.strip().lower()
+
+    # Direct key match
+    if normalized in _plant_db:
+        return {
+            "found": True, 
+            "plant": _plant_db[normalized]
+        }
+
+    # Check for display name match
+    for plant in _plant_db.values():
+        if plant.get("display_name", "").lower() == normalized:
+            return {
+                "found": True, 
+                "plant": plant
+            }
+
+    # Check for alias match
+    for plant in _plant_db.values():
+
+        aliases = [alias.lower() for alias in plant.get("aliases", [])]
+
+        if normalized in aliases:
+            return {
+                "found": True,
+                "plant": plant
+            }
+        
+    # Not found
     return {
         "found": False,
-        "name": plant_name,
-        "message": "Plant lookup not yet implemented. Complete Milestone 1.",
+        "name": normalized,
+        "message":             
+            f"No plant found matching '{normalized}' in the care database.",
+        "suggestion": "Tell the user clearly that the plant is not in the database. Ask them to check the spelling or provide another name. You may offer general houseplant guidance, but do not claim database-specific care data."
     }
 
 

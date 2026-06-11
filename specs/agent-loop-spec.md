@@ -40,14 +40,22 @@ The messages list must start with the system prompt, then replay the conversatio
 history, then add the new user message. Gradio history is a list of `[user, assistant]`
 pairs — convert each pair to two API-format dicts:
 
+Order
+1. System Prompt
+2. Conversation History
+3. New User Messages
+
 ```python
+# 1. System Prompt
 messages = [{"role": "system", "content": SYSTEM_PROMPT}]
 
+# 2. Conversation History
 for user_msg, assistant_msg in history:
     messages.append({"role": "user", "content": user_msg})
     if assistant_msg:
         messages.append({"role": "assistant", "content": assistant_msg})
 
+#3. New User Messages
 messages.append({"role": "user", "content": user_message})
 ```
 
@@ -77,6 +85,7 @@ Check its `tool_calls` attribute — if it's truthy, the LLM wants to call tools
 ```python
 assistant_message = response.choices[0].message
 
+# see if assistant_message contains tool_calls -> No meaning has the final ans
 if not assistant_message.tool_calls:
     # No tool calls — LLM has a final answer
     ...
@@ -122,7 +131,18 @@ for tool_call in assistant_message.tool_calls:
 *The loop should stop when: (a) the LLM returns a response with no tool calls, OR (b) the MAX_TOOL_ROUNDS limit is reached. Describe how you will detect each condition and what you will return in each case.*
 
 ```
-[your answer here]
+[
+    The loop will run for at most MAX_TOOL_ROUNDS rounds.
+    After each LLM response, I will check assistant_message.tool_calls.
+
+    Condition (a):
+    If assistant_message.tool_calls is empty or None, the LLM has finished using tools.
+    I will return assistant_message.content as the final response.
+
+    Condition (b):
+    If the loop reaches MAX_TOOL_ROUNDS and the LLM is still requesting tools, I will stop the loop and return a user-friendly fallback message, such as:
+    "Sorry, I wasn't able to complete the tool lookup in time. Please try again or ask a more specific question."
+]
 ```
 
 ---
@@ -132,7 +152,11 @@ for tool_call in assistant_message.tool_calls:
 *Once the loop exits because there are no more tool calls, how do you extract the text content from the response object? What field holds the string you should return?*
 
 ```
-[your answer here]
+[
+    Once there are no more tool calls, I will extract the final response from:
+    response.choices[0].message.content
+    The content field contains the assistant's final text response, which should be returned to the user.
+]
 ```
 
 ---
